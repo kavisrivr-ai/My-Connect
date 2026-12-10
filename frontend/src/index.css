@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #f8fafc;
+    color: #0f172a;
+    overflow-x: hidden;
+  }
+}
+
+@layer components {
+  .enterprise-card {
+    @apply bg-white rounded-xl border border-slate-200/80 shadow-card transition-all duration-200;
+  }
+
+  .enterprise-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-electric-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-electric-700 focus:outline-none focus:ring-2 focus:ring-electric-500/40 disabled:opacity-50 disabled:cursor-not-allowed transition-all;
+  }
+
+  .enterprise-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300/40 disabled:opacity-50 disabled:cursor-not-allowed transition-all;
+  }
+
+  .enterprise-btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500/40 disabled:opacity-50 transition-all;
+  }
+
+  .enterprise-input {
+    @apply w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-electric-500 focus:outline-none focus:ring-2 focus:ring-electric-500/20 transition-all;
+  }
+
+  .enterprise-select {
+    @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-electric-500 focus:outline-none focus:ring-2 focus:ring-electric-500/20 transition-all;
+  }
+}
