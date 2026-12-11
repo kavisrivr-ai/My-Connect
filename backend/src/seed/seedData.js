@@ -26,9 +26,11 @@ const daysAgo = (days, hour = 11, minute = 0) => {
 
 const hoursFromNow = (hours) => new Date(Date.now() + hours * 3600 * 1000);
 
-const seedDatabase = async () => {
+const seedDatabase = async ({ skipConnect = false } = {}) => {
   try {
-    await connectDB();
+    if (!skipConnect) {
+      await connectDB();
+    }
 
     console.log('[MY CONNECT Seed] Clearing existing collections...');
     await Promise.all([
@@ -619,11 +621,24 @@ const seedDatabase = async () => {
     console.log('[MY CONNECT Seed] Successfully seeded enterprise demo dataset!');
     console.log('  - Branches: 3 | Teams: 3 | Employees/Users: 16');
     console.log(`  - Customers: ${customers.length} | Leads: ${leads.length} | Calls: ${calls.length}`);
-    process.exit(0);
   } catch (error) {
     console.error('[MY CONNECT Seed Error]', error);
-    process.exit(1);
+    throw error;
   }
 };
 
-seedDatabase();
+const seedIfEmpty = async () => {
+  const userCount = await User.countDocuments();
+  if (userCount === 0) {
+    console.log('[MY CONNECT] Empty database detected on startup. Seeding demo dataset...');
+    await seedDatabase({ skipConnect: true });
+  }
+};
+
+if (require.main === module) {
+  seedDatabase()
+    .then(() => process.exit(0))
+    .catch(() => process.exit(1));
+}
+
+module.exports = { seedDatabase, seedIfEmpty };

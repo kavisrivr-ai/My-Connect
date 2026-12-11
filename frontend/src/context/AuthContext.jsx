@@ -9,8 +9,13 @@ const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5050';
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('my_connect_user');
-    return saved ? JSON.parse(saved) : null;
+    try {
+      const saved = localStorage.getItem('my_connect_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      localStorage.removeItem('my_connect_user');
+      return null;
+    }
   });
   const [token, setToken] = useState(() => localStorage.getItem('my_connect_token'));
   const [loading, setLoading] = useState(Boolean(localStorage.getItem('my_connect_token')));

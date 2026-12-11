@@ -11,6 +11,7 @@ const connectDB = require('./config/db');
 const errorHandler = require('./middleware/errorHandler');
 const { initSocket } = require('./services/socketService');
 const { getOrCreateTelephonyConfig } = require('./services/telephonyService');
+const { seedIfEmpty } = require('./seed/seedData');
 
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
@@ -123,6 +124,7 @@ app.use(errorHandler);
 
 const startServer = async () => {
   await connectDB();
+  await seedIfEmpty();
   await getOrCreateTelephonyConfig();
   server.listen(config.port, () => {
     console.log(`[MY CONNECT] Server running on http://localhost:${config.port}`);
