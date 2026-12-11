@@ -32,6 +32,8 @@ const aiRoutes = require('./routes/aiRoutes');
 const searchRoutes = require('./routes/searchRoutes');
 
 const app = express();
+app.set('trust proxy', 1);
+
 const server = http.createServer(app);
 
 const allowedOrigins = [
