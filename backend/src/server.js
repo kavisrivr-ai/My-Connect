@@ -33,6 +33,8 @@ const aiRoutes = require('./routes/aiRoutes');
 const searchRoutes = require('./routes/searchRoutes');
 
 const app = express();
+app.set('trust proxy', 1);
+
 const server = http.createServer(app);
 
 const allowedOrigins = [
@@ -40,10 +42,14 @@ const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:5174',
   'http://localhost:5175',
+  'http://localhost:5176',
+
   'http://127.0.0.1:5173',
   'http://127.0.0.1:5175',
-];
+  'http://127.0.0.1.5176',
 
+  'https://my-connect-frontend-fm4g-p38tlgbi0-kavi-cde4.vercel.app',
+];
 const io = new Server(server, {
   cors: {
     origin: allowedOrigins,
