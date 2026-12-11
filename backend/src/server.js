@@ -1,3 +1,4 @@
+
 const http = require('http');
 const express = require('express');
 const cors = require('cors');
@@ -34,14 +35,55 @@ const searchRoutes = require('./routes/searchRoutes');
 const app = express();
 const server = http.createServer(app);
 
+// ==========================================
+// CORS CONFIGURATION
+// ==========================================
+
 const allowedOrigins = [
   config.clientUrl,
+
+  // Local development
   'http://localhost:5173',
   'http://localhost:5174',
   'http://localhost:5175',
   'http://127.0.0.1:5173',
+  'http://127.0.0.1:5174',
   'http://127.0.0.1:5175',
+
+  // Production frontend
+  'https://my-connect-frontend-6hx5.vercel.app',
 ];
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    console.error(`[CORS BLOCKED] Origin: ${origin}`);
+    return callback(new Error('Not allowed by CORS'));
+  },
+
+  credentials: true,
+
+  methods: [
+    'GET',
+    'POST',
+    'PUT',
+    'PATCH',
+    'DELETE',
+    'OPTIONS',
+  ],
+
+  allowedHeaders: [
+    'Content-Type',
+    'Authorization',
+  ],
+};
+
+// ==========================================
+// SOCKET.IO CONFIGURATION
+// ==========================================
 
 const io = new Server(server, {
   cors: {
@@ -53,38 +95,55 @@ const io = new Server(server, {
 
 initSocket(io);
 
-// Security & Middleware
-app.use(helmet({ crossOriginResourcePolicy: false }));
-app.use(
-  cors({
-    origin: allowedOrigins,
-    credentials: true,
-  })
-);
+// ==========================================
+// SECURITY & MIDDLEWARE
+// ==========================================
+
+app.use(helmet({
+  crossOriginResourcePolicy: false,
+}));
+
+// CORS must execute before API routes and rate limiters
+app.use(cors(corsOptions));
+
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true }));
+
 if (config.nodeEnv !== 'test') {
   app.use(morgan('dev'));
 }
+
+// ==========================================
+// RATE LIMITING
+// ==========================================
 
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 1000,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { success: false, message: 'Too many requests. Please slow down.' },
+  message: {
+    success: false,
+    message: 'Too many requests. Please slow down.',
+  },
 });
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 100,
-  message: { success: false, message: 'Too many login attempts. Try again later.' },
+  message: {
+    success: false,
+    message: 'Too many login attempts. Try again later.',
+  },
 });
 
 app.use('/api', apiLimiter);
 app.use('/api/auth/login', authLimiter);
 
-// Health Check
+// ==========================================
+// HEALTH CHECK
+// ==========================================
+
 app.get('/api/health', (req, res) => {
   res.json({
     success: true,
@@ -93,7 +152,10 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// API Routes
+// ==========================================
+// API ROUTES
+// ==========================================
+
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/branches', branchRoutes);
@@ -113,19 +175,35 @@ app.use('/api/analytics', analyticsRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/search', searchRoutes);
 
-// 404 Handler
+// ==========================================
+// 404 HANDLER
+// ==========================================
+
 app.use((req, res) => {
-  res.status(404).json({ success: false, message: `Route ${req.originalUrl} not found.` });
+  res.status(404).json({
+    success: false,
+    message: `Route ${req.originalUrl} not found.`,
+  });
 });
 
-// Centralized Error Middleware
+// ==========================================
+// CENTRALIZED ERROR HANDLER
+// ==========================================
+
 app.use(errorHandler);
+
+// ==========================================
+// START SERVER
+// ==========================================
 
 const startServer = async () => {
   await connectDB();
   await getOrCreateTelephonyConfig();
+
   server.listen(config.port, () => {
-    console.log(`[MY CONNECT] Server running on http://localhost:${config.port}`);
+    console.log(
+      `[MY CONNECT] Server running on port ${config.port}`
+    );
   });
 };
 
@@ -133,4 +211,8 @@ if (require.main === module) {
   startServer();
 }
 
-module.exports = { app, server, startServer };
+module.exports = {
+  app,
+  server,
+  startServer,
+};
